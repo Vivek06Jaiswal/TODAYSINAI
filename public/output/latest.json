@@ -1,0 +1,61 @@
+{
+  "runId": "run-1777383951107",
+  "timestamp": "2026-04-28T13:46:53.784Z",
+  "status": "success",
+  "stories": [
+    {
+      "headline": "DeepMind Founder Secures $1.1B for Unsupervised AI",
+      "summary": "David Silver is building an AI that learns without human data, raising significant funding for this ambitious project.",
+      "company": "DeepMind",
+      "domain": "deepmind.com",
+      "category": "Funding",
+      "emoji": "💰",
+      "sourceUrl": "https://techcrunch.com/2026/04/27/deepminds-david-silver-just-raised-1-1b-to-build-an-ai-that-learns-without-human-data/"
+    },
+    {
+      "headline": "Citigroup Boosts AI Market View to $4 Trillion",
+      "summary": "Enterprise adoption of AI tools for coding and automation is accelerating, leading Citigroup to significantly increase its market forecast.",
+      "company": "Citigroup",
+      "domain": "citigroup.com",
+      "category": "Funding",
+      "emoji": "📈",
+      "sourceUrl": "https://www.reuters.com/business/finance/citigroup-lifts-ai-market-view-over-4-trillion-enterprise-adoption-2026-04-28/"
+    },
+    {
+      "headline": "Google Signs Classified AI Deal with Pentagon",
+      "summary": "Google has reportedly entered into a secret artificial intelligence agreement with the U.S. Department of Defense.",
+      "company": "Google",
+      "domain": "google.com",
+      "category": "Partnership",
+      "emoji": "🤝",
+      "sourceUrl": "https://www.reuters.com/technology/google-signs-classified-ai-deal-with-pentagon-information-reports-2026-04-28/"
+    },
+    {
+      "headline": "OpenAI Misses Targets, Faces IPO Scrutiny",
+      "summary": "OpenAI is reportedly falling short of revenue and user goals as it prepares for a potential $1 trillion IPO.",
+      "company": "OpenAI",
+      "domain": "openai.com",
+      "category": "Funding",
+      "emoji": "📉",
+      "sourceUrl": "https://www.reuters.com/business/openai-falls-short-revenue-user-targets-it-races-toward-ipo-wsj-reports-2026-04-28/"
+    },
+    {
+      "headline": "Meta Unwinds Acquisition Amid China Ban",
+      "summary": "Meta is preparing to reverse its acquisition of AI startup Manus due to China blocking the deal on national security grounds.",
+      "company": "Meta",
+      "domain": "meta.com",
+      "category": "Acquisition",
+      "emoji": "🚫",
+      "sourceUrl": "https://www.reuters.com/world/china/meta-prepares-undo-manus-acquisition-after-china-ban-wsj-reports-2026-04-28/"
+    }
+  ],
+  "cardUrls": [
+    "https://res.cloudinary.com/da5mv2jip/image/upload/v1777383971/todaysinai/temp/wxxdof6jadyl7f0t61mf.png",
+    "https://res.cloudinary.com/da5mv2jip/image/upload/v1777383972/todaysinai/temp/lv9xxuiyrksbvplvswpa.png",
+    "https://res.cloudinary.com/da5mv2jip/image/upload/v1777383973/todaysinai/temp/jpmdibec6iczn6kwnvyd.png",
+    "https://res.cloudinary.com/da5mv2jip/image/upload/v1777383974/todaysinai/temp/cigopwydj356dqiyv8il.png",
+    "https://res.cloudinary.com/da5mv2jip/image/upload/v1777383975/todaysinai/temp/azs5ujvkdcyljamsfaus.png"
+  ],
+  "instagramPostId": "18114063580772364",
+  "durationMs": 62677
+}
