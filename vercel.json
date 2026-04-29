@@ -1,12 +1,8 @@
 {
   "crons": [
     {
-      "path": "/api/cron",
-      "schedule": "30 0 * * *"
-    },
-    {
       "path": "/api/generate",
-      "schedule": "30 12 * * *"
+      "schedule": "30 0 * * *"
     }
   ]
 }
