@@ -12,16 +12,15 @@ const nextConfig: NextConfig = {
   turbopack: {},
   // Force Vercel to include font files in the serverless function bundle
   // (Vercel's file tracer skips binary .woff files that aren't JS-imported)
-  experimental: {
-    outputFileTracingIncludes: {
-      '/api/generate': [
-        './node_modules/@fontsource/inter/files/*.woff',
-        './node_modules/@fontsource/inter/files/*.woff2',
-        './node_modules/@fontsource/outfit/files/*.woff',
-        './node_modules/@fontsource/outfit/files/*.woff2',
-      ],
-    },
+  outputFileTracingIncludes: {
+    '/api/generate': [
+      './node_modules/@fontsource/inter/files/*.woff',
+      './node_modules/@fontsource/inter/files/*.woff2',
+      './node_modules/@fontsource/outfit/files/*.woff',
+      './node_modules/@fontsource/outfit/files/*.woff2',
+    ],
   },
 };
+
 
 export default nextConfig;
