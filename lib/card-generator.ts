@@ -344,11 +344,6 @@ export async function generateCardImage(
 
 // ─── Generate All 5 Cards ─────────────────────────────────────────────
 export async function generateAllCards(stories: CuratedStory[]): Promise<Buffer[]> {
-  // Generate sequentially to avoid memory spikes in serverless
-  const buffers: Buffer[] = [];
-  for (let i = 0; i < stories.length; i++) {
-    const buf = await generateCardImage(stories[i], i);
-    buffers.push(buf);
-  }
-  return buffers;
+  // Generate all cards in parallel to stay under Vercel's 60s function limit
+  return Promise.all(stories.map((story, i) => generateCardImage(story, i)));
 }

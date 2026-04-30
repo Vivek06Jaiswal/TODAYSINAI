@@ -80,13 +80,16 @@ export async function POST(req: NextRequest) {
 
     } else if (hasCloudinary && hasInstagram) {
       // ── Option B: Cloudinary temp upload (local dev with IG posting) ─
-      console.log('[Pipeline] Uploading to Cloudinary (temp, will delete after IG post)...');
-      for (let i = 0; i < cardBuffers.length; i++) {
-        const result = await uploadToCloudinary(cardBuffers[i], 'todaysinai/temp');
-        publicUrls.push(result.url);
-        cloudinaryPublicIds.push(result.publicId);
-        console.log(`[Pipeline] Cloudinary card ${i + 1}: ${result.url}`);
-      }
+      console.log('[Pipeline] Uploading to Cloudinary in parallel (temp, will delete after IG post)...');
+      const results = await Promise.all(
+        cardBuffers.map((buf) => uploadToCloudinary(buf, 'todaysinai/temp'))
+      );
+      results.forEach((r, i) => {
+        publicUrls.push(r.url);
+        cloudinaryPublicIds.push(r.publicId);
+        console.log(`[Pipeline] Cloudinary card ${i + 1}: ${r.url}`);
+      });
+
 
     } else {
       // ── Option C: Local disk only (no public URL — IG will be skipped) ─
