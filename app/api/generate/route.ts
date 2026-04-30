@@ -64,8 +64,20 @@ export async function POST(req: NextRequest) {
     // ── STEP 4: Upload cards to a public host ────────────────────────
     const timestamp = new Date().toISOString().split('T')[0];
 
-    if (hasBlobToken) {
-      // ── Option A: Vercel Blob (production or local with real token) ─
+    if (hasCloudinary && hasInstagram) {
+      // ── Option A: Cloudinary temp upload (always publicly accessible for IG) ─
+      console.log('[Pipeline] Uploading to Cloudinary in parallel (temp, will delete after IG post)...');
+      const results = await Promise.all(
+        cardBuffers.map((buf) => uploadToCloudinary(buf, 'todaysinai/temp'))
+      );
+      results.forEach((r, i) => {
+        publicUrls.push(r.url);
+        cloudinaryPublicIds.push(r.publicId);
+        console.log(`[Pipeline] Cloudinary card ${i + 1}: ${r.url}`);
+      });
+
+    } else if (hasBlobToken) {
+      // ── Option B: Vercel Blob (no Instagram, just store for reference) ─
       const { put } = await import('@vercel/blob');
       console.log('[Pipeline] Uploading to Vercel Blob...');
       for (let i = 0; i < cardBuffers.length; i++) {
@@ -77,18 +89,6 @@ export async function POST(req: NextRequest) {
         publicUrls.push(blob.url);
       }
       console.log('[Pipeline] Blob URLs:', publicUrls);
-
-    } else if (hasCloudinary && hasInstagram) {
-      // ── Option B: Cloudinary temp upload (local dev with IG posting) ─
-      console.log('[Pipeline] Uploading to Cloudinary in parallel (temp, will delete after IG post)...');
-      const results = await Promise.all(
-        cardBuffers.map((buf) => uploadToCloudinary(buf, 'todaysinai/temp'))
-      );
-      results.forEach((r, i) => {
-        publicUrls.push(r.url);
-        cloudinaryPublicIds.push(r.publicId);
-        console.log(`[Pipeline] Cloudinary card ${i + 1}: ${r.url}`);
-      });
 
 
     } else {
