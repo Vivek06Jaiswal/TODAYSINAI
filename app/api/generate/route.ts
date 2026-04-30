@@ -134,21 +134,14 @@ export async function POST(req: NextRequest) {
       durationMs,
     };
 
-    if (hasBlobToken) {
-      // Save to Vercel Blob
-      const { put } = await import('@vercel/blob');
-      await put(`logs/${runId}.json`, JSON.stringify(log, null, 2), {
-        access: 'public', contentType: 'application/json',
-      });
-      await put('logs/latest.json', JSON.stringify(log, null, 2), {
-        access: 'public', contentType: 'application/json', addRandomSuffix: false,
-      });
-    } else {
-      // Save to local disk
+    // Save run log to local disk (ephemeral on Vercel, fine for diagnostics)
+    try {
       const logDir = path.join(process.cwd(), 'public', 'output');
       fs.mkdirSync(logDir, { recursive: true });
       fs.writeFileSync(path.join(logDir, 'latest.json'), JSON.stringify(log, null, 2));
       console.log('[Pipeline] Run log saved to /public/output/latest.json');
+    } catch {
+      console.log('[Pipeline] Could not save log to disk (non-critical)');
     }
 
     console.log(`[Pipeline] ✅ Done in ${durationMs}ms`);
