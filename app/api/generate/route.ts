@@ -38,9 +38,10 @@ export async function POST(req: NextRequest) {
 
   // ── Security: validate CRON_SECRET in production ────────────────────
   if (IS_PROD) {
-    const authHeader = req.headers.get('authorization');
-    const cronSecret = process.env.CRON_SECRET;
+    const authHeader = req.headers.get('authorization')?.trim();
+    const cronSecret = process.env.CRON_SECRET?.trim();
     if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
+      console.warn('[Pipeline] Unauthorized request to /api/generate');
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
   }

@@ -1,8 +1,10 @@
 {
-  "crons": [
-    {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "daily-ai-news": {
       "path": "/api/generate",
-      "schedule": "30 0 * * *"
+      "schedule": "45 5 * * *",
+      "requestMethod": "GET"
     }
-  ]
+  }
 }

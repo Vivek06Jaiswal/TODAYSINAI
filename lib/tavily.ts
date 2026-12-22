@@ -18,23 +18,30 @@ const INCLUDE_DOMAINS = [
   'microsoft.com',
 ];
 
-export async function fetchAINews(): Promise<NewsArticle[]> {
-  const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+async function queryTavily(params: {
+  query: string;
+  days: number;
+  useDomainFilter: boolean;
+}): Promise<NewsArticle[]> {
+  const body: Record<string, unknown> = {
+    api_key: process.env.TAVILY_API_KEY,
+    query: params.query,
+    search_depth: 'advanced',
+    topic: 'news',
+    days: params.days,
+    max_results: 15,
+    include_answer: false,
+    include_raw_content: false,
+  };
+
+  if (params.useDomainFilter) {
+    body.include_domains = INCLUDE_DOMAINS;
+  }
 
   const response = await fetch(TAVILY_API, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      api_key: process.env.TAVILY_API_KEY,
-      query: `artificial intelligence AI news announcements launches today ${today}`,
-      search_depth: 'advanced',
-      topic: 'news',
-      days: 1,           // Only news from last 24 hours
-      max_results: 15,
-      include_answer: false,
-      include_raw_content: false,
-      include_domains: INCLUDE_DOMAINS,
-    }),
+    body: JSON.stringify(body),
   });
 
   if (!response.ok) {
@@ -43,10 +50,59 @@ export async function fetchAINews(): Promise<NewsArticle[]> {
   }
 
   const data = await response.json();
+  return Array.isArray(data.results) ? (data.results as NewsArticle[]) : [];
+}
 
-  if (!data.results || data.results.length === 0) {
+function dedupeArticles(lists: NewsArticle[][]): NewsArticle[] {
+  const seen = new Set<string>();
+  const merged: NewsArticle[] = [];
+  for (const list of lists) {
+    for (const a of list) {
+      if (!a?.url || seen.has(a.url)) continue;
+      seen.add(a.url);
+      merged.push(a);
+    }
+  }
+  return merged;
+}
+
+export async function fetchAINews(): Promise<NewsArticle[]> {
+  // Pass 1: Last 24h from priority AI/tech publications (no brittle UTC date in query)
+  const primary = await queryTavily({
+    query: 'artificial intelligence AI news announcements model launches funding',
+    days: 1,
+    useDomainFilter: true,
+  });
+
+  if (primary.length >= 8) {
+    return primary.slice(0, 15);
+  }
+
+  console.log(`[Tavily] Pass 1 returned ${primary.length} articles — broadening to 3 days...`);
+  // Pass 2: Broaden window to 3 days from priority domains
+  const broadened = await queryTavily({
+    query: 'artificial intelligence OpenAI Anthropic Google Meta AI news launches funding',
+    days: 3,
+    useDomainFilter: true,
+  });
+
+  let merged = dedupeArticles([primary, broadened]);
+  if (merged.length >= 8) {
+    return merged.slice(0, 15);
+  }
+
+  console.log(`[Tavily] Pass 2 returned ${merged.length} total — broadening beyond domain whitelist...`);
+  // Pass 3: Broad AI news across the web (last 7 days) so early UTC runs & weekends never fail
+  const fallback = await queryTavily({
+    query: 'latest artificial intelligence news model release startup funding AI launch',
+    days: 7,
+    useDomainFilter: false,
+  });
+
+  merged = dedupeArticles([merged, fallback]);
+  if (merged.length === 0) {
     throw new Error('Tavily returned 0 results. Check API key or query.');
   }
 
-  return data.results as NewsArticle[];
+  return merged.slice(0, 15);
 }

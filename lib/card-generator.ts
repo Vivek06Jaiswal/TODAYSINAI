@@ -27,40 +27,32 @@ function sanitizeDomain(domain: string): string {
 }
 
 // ─── Logo Fetcher ─────────────────────────────────────────────────────
-// Tries Clearbit first, falls back to Google favicon service
+// Uses Google favicon service with a fast 2.5s timeout (Clearbit Logo API is shut down)
 async function fetchLogoBase64(rawDomain: string): Promise<string | null> {
   const domain = sanitizeDomain(rawDomain);
+  if (!domain || !domain.includes('.')) return null;
 
-  const sources = [
-    `https://logo.clearbit.com/${domain}?size=400`,
-    `https://www.google.com/s2/favicons?domain=${domain}&sz=256`,
-  ];
+  const url = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=256`;
 
-  for (const url of sources) {
-    try {
-      const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
-      if (!res.ok) {
-        console.log(`[Logo] ${url} → ${res.status}, trying next source...`);
-        continue;
-      }
-      const ct = res.headers.get('content-type') || 'image/png';
-      // Skip tiny 16x16 favicons from Google (they return a 1x1 placeholder sometimes)
-      const cl = Number(res.headers.get('content-length') ?? 999);
-      if (cl < 100) {
-        console.log(`[Logo] ${url} → too small (${cl} bytes), trying next source...`);
-        continue;
-      }
-      const buf = await res.arrayBuffer();
-      const b64 = Buffer.from(buf).toString('base64');
-      console.log(`[Logo] ✅ ${domain} → loaded from ${url.includes('clearbit') ? 'Clearbit' : 'Google'}`);
-      return `data:${ct};base64,${b64}`;
-    } catch (err) {
-      console.log(`[Logo] ${url} → error: ${err instanceof Error ? err.message : err}`);
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(2500) });
+    if (!res.ok) {
+      console.log(`[Logo] ${url} → ${res.status}`);
+      return null;
     }
+    const ct = res.headers.get('content-type') || 'image/png';
+    const buf = await res.arrayBuffer();
+    if (buf.byteLength < 200) {
+      console.log(`[Logo] ${domain} → too small (${buf.byteLength} bytes)`);
+      return null;
+    }
+    const b64 = Buffer.from(buf).toString('base64');
+    console.log(`[Logo] ✅ ${domain} → loaded (${buf.byteLength} bytes)`);
+    return `data:${ct.split(';')[0]};base64,${b64}`;
+  } catch (err) {
+    console.log(`[Logo] ⏭ Skipped logo for ${domain}: ${err instanceof Error ? err.message : err}`);
+    return null;
   }
-
-  console.log(`[Logo] ❌ No logo found for domain: ${domain}`);
-  return null;
 }
 
 
